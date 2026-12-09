@@ -96,13 +96,26 @@ static int rtw89_fw_hdr_parser(struct rtw89_dev *rtwdev, const u8 *fw, u32 len,
 	if (!info)
 		return -EINVAL;
 
+	if (len < RTW89_FW_HDR_SIZE) {
+		rtw89_err(rtwdev, "[ERR]fw header truncated\n");
+		return -EINVAL;
+	}
+
 	info->section_num = GET_FW_HDR_SEC_NUM(fw);
+	if (!info->section_num || info->section_num > FWDL_SECTION_MAX_NUM)
+		return -EINVAL;
+
 	base_hdr_len = RTW89_FW_HDR_SIZE +
 		       info->section_num * RTW89_FW_SECTION_HDR_SIZE;
+	if (base_hdr_len > len)
+		return -EINVAL;
 	info->dynamic_hdr_en = GET_FW_HDR_DYN_HDR(fw);
 
 	if (info->dynamic_hdr_en) {
 		info->hdr_len = GET_FW_HDR_LEN(fw);
+		if (info->hdr_len > len || info->hdr_len < base_hdr_len ||
+		    info->hdr_len - base_hdr_len < sizeof(u32))
+			return -EINVAL;
 		info->dynamic_hdr_len = info->hdr_len - base_hdr_len;
 		fwdynhdr = fw + base_hdr_len;
 		if (GET_FW_DYNHDR_LEN(fwdynhdr) != info->dynamic_hdr_len) {
@@ -126,6 +139,8 @@ static int rtw89_fw_hdr_parser(struct rtw89_dev *rtwdev, const u8 *fw, u32 len,
 		section_info->redl = GET_FWSECTION_HDR_REDL(fw);
 		section_info->dladdr =
 				GET_FWSECTION_HDR_DL_ADDR(fw) & 0x1fffffff;
+		if (section_info->len > fw_end - bin)
+			return -EINVAL;
 		section_info->addr = bin;
 		bin += section_info->len;
 		fw += RTW89_FW_SECTION_HDR_SIZE;

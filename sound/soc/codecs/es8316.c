@@ -993,7 +993,9 @@ static int es8316_resume(struct snd_soc_component *component)
 	int ret;
 
 	regcache_cache_only(es8316->regmap, false);
-	regcache_sync(es8316->regmap);
+	ret = regcache_sync(es8316->regmap);
+	if (ret)
+		return ret;
 
 	es8316_reset(component); /* UPDATED BY DAVID,15-3-5 */
 	ret = snd_soc_component_read(component, ES8316_CLKMGR_ADCDIV2);

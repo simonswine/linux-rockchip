@@ -3,7 +3,7 @@
  * Copyright (c) 2023 Rockchip Electronics Co., Ltd.
  */
 
-#include "rk356x.dtsi"
+#include "rk356x-base.dtsi"
 
 / {
 	compatible = "rockchip,rk3566";
@@ -47,4 +47,8 @@
 	maximum-speed = "high-speed";
 	snps,dis_u2_susphy_quirk;
 	snps,usb2-lpm-disable;
+};
+
+&hdmi_sound {
+	simple-audio-card,name = "RK3566 HDMI";
 };

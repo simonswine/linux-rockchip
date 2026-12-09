@@ -292,6 +292,7 @@ struct rockchip_hdmi {
 	u8 id;
 	bool hpd_stat;
 	bool is_hdmi_qp;
+	bool bound;
 
 	unsigned long bus_format;
 	unsigned long output_bus_format;
@@ -4707,6 +4708,7 @@ static int dw_hdmi_rockchip_bind(struct device *dev, struct device *master,
 			}
 		}
 
+		hdmi->bound = !ret;
 		return ret;
 	}
 
@@ -4735,6 +4737,7 @@ static int dw_hdmi_rockchip_bind(struct device *dev, struct device *master,
 		rockchip_drm_register_sub_dev(&hdmi->sub_dev);
 	}
 
+	hdmi->bound = !ret;
 	return ret;
 }
 
@@ -4770,6 +4773,7 @@ static void dw_hdmi_rockchip_unbind(struct device *dev, struct device *master,
 	if (hdmi->avdd_0v9)
 		regulator_disable(hdmi->avdd_0v9);
 
+	hdmi->bound = false;
 	hdmi->drm_dev = NULL;
 }
 
@@ -4849,6 +4853,9 @@ static int __maybe_unused dw_hdmi_rockchip_suspend(struct device *dev)
 {
 	struct rockchip_hdmi *hdmi = dev_get_drvdata(dev);
 
+	if (!hdmi || !hdmi->bound)
+		return 0;
+
 	if (hdmi->is_hdmi_qp) {
 		if (hdmi->hpd_irq)
 			disable_irq(hdmi->hpd_irq);
@@ -4863,9 +4870,12 @@ static int __maybe_unused dw_hdmi_rockchip_suspend(struct device *dev)
 	return 0;
 }
 
-static int __maybe_unused dw_hdmi_rockchip_resume(struct device *dev)
+static int __maybe_unused dw_hdmi_rockchip_resume_early(struct device *dev)
 {
 	struct rockchip_hdmi *hdmi = dev_get_drvdata(dev);
+
+	if (!hdmi || !hdmi->bound)
+		return 0;
 
 	if (hdmi->is_hdmi_qp) {
 		hdmi->chip_data->ops->io_path_init(hdmi);
@@ -4886,8 +4896,8 @@ static int __maybe_unused dw_hdmi_rockchip_resume(struct device *dev)
 }
 
 static const struct dev_pm_ops dw_hdmi_rockchip_pm = {
-	SET_SYSTEM_SLEEP_PM_OPS(dw_hdmi_rockchip_suspend,
-				dw_hdmi_rockchip_resume)
+	SET_SYSTEM_SLEEP_PM_OPS(dw_hdmi_rockchip_suspend, NULL)
+	SET_LATE_SYSTEM_SLEEP_PM_OPS(NULL, dw_hdmi_rockchip_resume_early)
 };
 
 struct platform_driver dw_hdmi_rockchip_pltfm_driver = {

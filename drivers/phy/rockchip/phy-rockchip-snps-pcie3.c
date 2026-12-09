@@ -21,6 +21,7 @@
 
 /* Common definition */
 #define RK_PCIE_SRAM_INIT_TIMEOUT		20000
+#include <linux/units.h>
 
 /* Register for RK3568 */
 #define GRF_PCIE30PHY_CON1			0x4
@@ -126,7 +127,7 @@ static int rockchip_p3phy_rk3568_init(struct rockchip_p3phy_priv *priv)
 	ret = regmap_read_poll_timeout(priv->phy_grf,
 				       GRF_PCIE30PHY_STATUS0,
 				       reg, SRAM_INIT_DONE(reg),
-				       0, 500);
+				       1000, 20 * USEC_PER_MSEC);
 	if (ret) {
 		dev_err(&priv->phy->dev, "%s: lock failed 0x%x, check input refclk and power supply\n",
 		       __func__, reg);
@@ -200,12 +201,12 @@ static int rockchip_p3phy_rk3588_calibrate(struct rockchip_p3phy_priv *priv)
 	ret = regmap_read_poll_timeout(priv->phy_grf,
 				       RK3588_PCIE3PHY_GRF_PHY0_STATUS1,
 				       reg, RK3588_SRAM_INIT_DONE(reg),
-				       100, RK_PCIE_SRAM_INIT_TIMEOUT);
+				       1000, RK_PCIE_SRAM_INIT_TIMEOUT);
 	if (priv->pcie30_phymode == PHY_MODE_PCIE_AGGREGATION) {
 		ret |= regmap_read_poll_timeout(priv->phy_grf,
 						RK3588_PCIE3PHY_GRF_PHY1_STATUS1,
 						reg, RK3588_SRAM_INIT_DONE(reg),
-						100, RK_PCIE_SRAM_INIT_TIMEOUT);
+						1000, RK_PCIE_SRAM_INIT_TIMEOUT);
 	}
 
 	if (ret)

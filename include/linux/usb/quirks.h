@@ -84,4 +84,7 @@
 /* device can't support auto suspend function */
 #define USB_QUIRK_AUTO_SUSPEND			BIT(19)
 
+/* Use a 255 bytes config descriptor request mirroring windows behavior */
+#define USB_QUIRK_WINDOWS_CONFIG_REQ_SIZE	BIT(20)
+
 #endif /* __LINUX_USB_QUIRKS_H */
