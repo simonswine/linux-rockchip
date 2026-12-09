@@ -334,7 +334,7 @@ static int rfkill_rk_set_power(void *data, bool blocked)
 		}
 
 		if (gpio_is_valid(poweron->io)) {
-			if (gpio_get_value(poweron->io) == !poweron->enable) {
+			if (gpio_get_value_cansleep(poweron->io) == !poweron->enable) {
 				gpio_direction_output(poweron->io,
 						      !poweron->enable);
 				msleep(20);
@@ -345,7 +345,7 @@ static int rfkill_rk_set_power(void *data, bool blocked)
 		}
 
 		if (gpio_is_valid(reset->io)) {
-			if (gpio_get_value(reset->io) == !reset->enable) {
+			if (gpio_get_value_cansleep(reset->io) == !reset->enable) {
 				gpio_direction_output(reset->io,
 						      !reset->enable);
 				msleep(20);
@@ -373,7 +373,7 @@ static int rfkill_rk_set_power(void *data, bool blocked)
 		rfkill_rk_setup_wake_irq(rfkill, 1);
 	} else {
 		if (gpio_is_valid(poweron->io)) {
-			if (gpio_get_value(poweron->io) == poweron->enable) {
+			if (gpio_get_value_cansleep(poweron->io) == poweron->enable) {
 				gpio_direction_output(poweron->io,
 						      !poweron->enable);
 				msleep(20);
@@ -383,7 +383,7 @@ static int rfkill_rk_set_power(void *data, bool blocked)
 		bt_power_state = 0;
 		LOG("bt shut off power\n");
 		if (gpio_is_valid(reset->io)) {
-			if (gpio_get_value(reset->io) == reset->enable) {
+			if (gpio_get_value_cansleep(reset->io) == reset->enable) {
 				gpio_direction_output(reset->io,
 						      !reset->enable);
 				msleep(20);
